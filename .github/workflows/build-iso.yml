@@ -1,0 +1,38 @@
+name: Build NOVA OS 32-bit ISO
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            gcc binutils make python3 \
+            grub-pc-bin grub-common \
+            xorriso mtools
+
+      - name: Build kernel
+        run: make clean all check
+
+      - name: Build bootable ISO
+        run: make iso
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-OS-32bit-ISO
+          path: build/nova-ia32.iso
+          if-no-files-found: error
